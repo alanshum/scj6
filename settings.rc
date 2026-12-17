@@ -1,0 +1,41 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "settings-resource.h"
+
+IDD_SETTINGS DIALOGEX 0, 0, 270, 78
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "快倉六設定"
+FONT 9, "Microsoft JhengHei UI"
+BEGIN
+    LTEXT "選字設定", -1, 12, 10, 156, 12
+    RTEXT "版本 1.3.1", -1, 176, 10, 82, 12
+    CONTROL "啟用 S / D / F / G 快速選字", IDC_DIRECT_SELECTION, "Button",
+            BS_AUTOCHECKBOX | WS_TABSTOP, 12, 27, 216, 14
+    PUSHBUTTON "Windows 語言設定", IDC_LANGUAGE_SETTINGS, 12, 54, 94, 15
+    PUSHBUTTON "使用說明", IDC_OFFLINE_HELP, 112, 54, 48, 15
+    DEFPUSHBUTTON "儲存", IDOK, 166, 54, 42, 15
+    PUSHBUTTON "取消", IDCANCEL, 216, 54, 42, 15
+END
+
+1 VERSIONINFO
+FILEVERSION 1,3,1,0
+PRODUCTVERSION 1,3,1,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "0c0404b0"
+        BEGIN
+            VALUE "FileDescription", "快倉六設定"
+            VALUE "FileVersion", "1.3.1.0"
+            VALUE "ProductName", "快倉六"
+            VALUE "ProductVersion", "1.3.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0c04, 1200
+    END
+END

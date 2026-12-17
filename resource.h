@@ -1,0 +1,4 @@
+#define IDD_CANDIDATES 100
+#define IDC_CODE 101
+#define IDC_ROWS 102
+#define IDI_SCJ6 103

@@ -1,0 +1,3 @@
+EXPORTS
+    RegisterScj6Profile PRIVATE
+    UnregisterScj6Profile PRIVATE

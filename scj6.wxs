@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <?define ServiceClsid="{2269845A-6051-43C6-B738-437D893F6079}" ?>
+  <Product Id="*" Name="快倉六 (SCJ6)" Language="3076" Version="1.3.1"
+           Manufacturer="SCJ6" UpgradeCode="{B5377773-42A6-4583-8ADB-228580F3817C}" Codepage="950">
+    <Package InstallerVersion="500" Platform="x64" Compressed="yes" InstallScope="perMachine"
+             SummaryCodepage="950" />
+    <!-- Include older releases regardless of the language their installers used. -->
+    <Upgrade Id="{B5377773-42A6-4583-8ADB-228580F3817C}">
+      <UpgradeVersion Maximum="1.3.1" IncludeMaximum="no" MigrateFeatures="yes"
+                      Property="WIX_UPGRADE_DETECTED" />
+      <UpgradeVersion Minimum="1.3.1" IncludeMinimum="yes" OnlyDetect="yes"
+                      Property="WIX_DOWNGRADE_DETECTED" />
+    </Upgrade>
+    <Condition Message="此電腦已安裝相同或較新的快倉六版本。">
+      <![CDATA[Installed OR NOT WIX_DOWNGRADE_DETECTED]]>
+    </Condition>
+    <!-- Development builds used a separate upgrade family and higher version numbers. -->
+    <Upgrade Id="{69C0DCE0-81BA-48B2-AD57-7FC4797AEBC3}">
+      <UpgradeVersion Minimum="1.0.0" IncludeMinimum="yes" Maximum="1.0.5" IncludeMaximum="yes"
+                      Property="SCJ6_PREVIEW_UPGRADE" />
+    </Upgrade>
+    <MediaTemplate EmbedCab="yes" />
+    <Property Id="SCJ6_WINDOWS_BUILD" Secure="yes">
+      <RegistrySearch Id="ReadWindowsBuild" Root="HKLM" Win64="yes" Type="raw"
+                      Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" />
+    </Property>
+    <Property Id="SCJ6_NATIVE_ARCH" Secure="yes">
+      <RegistrySearch Id="ReadNativeArchitecture" Root="HKLM" Win64="yes" Type="raw"
+                      Key="SYSTEM\CurrentControlSet\Control\Session Manager\Environment" Name="PROCESSOR_ARCHITECTURE" />
+    </Property>
+    <Condition Message="快倉六須在 x64 電腦上執行 Windows 11。">
+      <![CDATA[Installed OR (SCJ6_NATIVE_ARCH ~= "AMD64" AND MsiNTProductType = 1 AND SCJ6_WINDOWS_BUILD >= 22000)]]>
+    </Condition>
+    <Icon Id="Scj6Icon.ico" SourceFile="$(var.ImeOutput)\x64\scj6.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Scj6Icon.ico" />
+
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="在 Windows 的「語言與地區」內，開啟「中文（繁體，香港特別行政區）」的語言選項，然後新增快倉六鍵盤。按 Win + Space 切換。&#13;&#10;&#13;&#10;從開始功能表開啟「快倉六 使用說明」查看快捷鍵。若由舊版升級，請登出 Windows 再登入，以載入新版。" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <UI>
+      <TextStyle Id="WixUI_Font_Normal" FaceName="Microsoft JhengHei UI" Size="8" />
+      <TextStyle Id="WixUI_Font_Bigger" FaceName="Microsoft JhengHei UI" Size="12" />
+      <TextStyle Id="WixUI_Font_Title" FaceName="Microsoft JhengHei UI" Size="9" Bold="yes" />
+      <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
+      <DialogRef Id="ErrorDlg" />
+      <DialogRef Id="FatalError" />
+      <DialogRef Id="FilesInUse" />
+      <DialogRef Id="MsiRMFilesInUse" />
+      <DialogRef Id="PrepareDlg" />
+      <DialogRef Id="ProgressDlg" />
+      <DialogRef Id="ResumeDlg" />
+      <DialogRef Id="UserExit" />
+      <DialogRef Id="ExitDialog" />
+      <Dialog Id="Scj6Welcome" Width="370" Height="210" Title="[ProductName] 安裝程式">
+        <Control Id="Heading" Type="Text" X="20" Y="20" Width="330" Height="20"
+                 NoPrefix="yes" Text="安裝 [ProductName]" />
+        <Control Id="Description" Type="Text" X="20" Y="55" Width="330" Height="45"
+                 NoPrefix="yes" Text="此程式將在 Windows 11 安裝 [ProductName]。Windows 可能會要求管理員授權。" />
+        <Control Id="Install" Type="PushButton" X="234" Y="182" Width="56" Height="17"
+                 Default="yes" ElevationShield="yes" Text="安裝">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="300" Y="182" Width="56" Height="17" Cancel="yes" Text="取消">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+      </Dialog>
+      <Publish Dialog="ExitDialog" Control="Finish" Event="EndDialog" Value="Return">1</Publish>
+      <InstallUISequence>
+        <Show Dialog="Scj6Welcome" Before="ProgressDlg">NOT Installed</Show>
+      </InstallUISequence>
+    </UI>
+    <UIRef Id="WixUI_Common" />
+    <UIRef Id="WixUI_ErrorProgressText" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="SCJ6_64" Name="SCJ6">
+          <Component Id="Ime64" Guid="{742E5F9D-BE7C-4023-B6C5-6B5F8BD2E8A6}" Win64="yes">
+            <File Id="ImeDll64" Source="$(var.ImeOutput)\x64\scj6.dll" KeyPath="yes" />
+            <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(var.ServiceClsid)\InprocServer32">
+              <RegistryValue Value="[#ImeDll64]" Type="string"/>
+              <RegistryValue Name="ThreadingModel" Value="Apartment" Type="string"/>
+            </RegistryKey>
+          </Component>
+          <Component Id="TrayBranding" Guid="{98AC3214-3F34-4558-8170-7B2AE8DE8D11}" Win64="yes">
+            <File Id="BrandingIcon" Source="$(var.ImeOutput)\x64\SCJ6-Tray.dll" KeyPath="yes" />
+          </Component>
+          <Component Id="Settings" Guid="{6AF86B5A-6066-4531-B510-21487612B3D9}" Win64="yes">
+            <File Id="SettingsExe" Source="$(var.ImeOutput)\x64\SCJ6Settings.exe" KeyPath="yes">
+              <Shortcut Id="SettingsShortcut" Directory="ProgramMenuFolder" Name="快倉六設定"
+                        Advertise="yes" Icon="Scj6Icon.ico" IconIndex="0" WorkingDirectory="SCJ6_64" />
+              <Shortcut Id="HelpShortcut" Directory="ProgramMenuFolder" Name="快倉六 使用說明"
+                        Advertise="yes" Arguments="--help" Icon="Scj6Icon.ico" IconIndex="0" WorkingDirectory="SCJ6_64" />
+            </File>
+          </Component>
+          <Component Id="OfflineHelp" Guid="{EC2C8542-28A5-4FE9-A6ED-40391C89472D}" Win64="yes">
+            <File Id="HelpPage" Source="$(var.SourceRoot)\SCJ6-Help.html" KeyPath="yes" />
+          </Component>
+          <Component Id="MapSource" Guid="{1704F733-88E5-4506-A0DE-D0351F960391}" Win64="yes">
+            <File Source="$(var.SourceRoot)\scj6.cin" KeyPath="yes" />
+          </Component>
+          <Component Id="ReleaseLicense" Guid="{576B3B2A-E2AF-498B-8AA8-23EA7D128FCF}" Win64="yes">
+            <File Source="$(var.SourceRoot)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
+          </Component>
+          <Component Id="Attribution" Guid="{6EA49BD7-457F-48A8-AE92-26E7D97DC1AC}" Win64="yes">
+            <File Source="$(var.SourceRoot)\ATTRIBUTION.md" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramFilesFolder">
+        <Directory Id="SCJ6_32" Name="SCJ6">
+          <Component Id="Ime32" Guid="{70A3B13A-F3A5-45AA-A20F-D1818BED3E15}" Win64="no">
+            <File Id="ImeDll32" Source="$(var.ImeOutput)\x86\scj6.dll" KeyPath="yes" />
+            <RegistryKey Root="HKLM" Key="Software\Classes\CLSID\$(var.ServiceClsid)\InprocServer32">
+              <RegistryValue Value="[#ImeDll32]" Type="string"/>
+              <RegistryValue Name="ThreadingModel" Value="Apartment" Type="string"/>
+            </RegistryKey>
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+
+    <Feature Id="Scj6" Title="快倉六" Level="1" Absent="disallow">
+      <ComponentRef Id="Ime64" />
+      <ComponentRef Id="Ime32" />
+      <ComponentRef Id="TrayBranding" />
+      <ComponentRef Id="Settings" />
+      <ComponentRef Id="OfflineHelp" />
+      <ComponentRef Id="MapSource" />
+      <ComponentRef Id="ReleaseLicense" />
+      <ComponentRef Id="Attribution" />
+    </Feature>
+
+    <Binary Id="ProfileActions" SourceFile="$(var.ImeOutput)\x64\SCJ6ProfileActions.dll" />
+    <CustomAction Id="RegisterProfile" BinaryKey="ProfileActions" DllEntry="RegisterScj6Profile"
+                  Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="UnregisterProfile" BinaryKey="ProfileActions" DllEntry="UnregisterScj6Profile"
+                  Execute="deferred" Impersonate="no" Return="check" />
+    <CustomAction Id="UndoProfileInstall" BinaryKey="ProfileActions" DllEntry="UnregisterScj6Profile"
+                  Execute="rollback" Impersonate="no" Return="ignore" />
+    <CustomAction Id="UndoProfileRemoval" BinaryKey="ProfileActions" DllEntry="RegisterScj6Profile"
+                  Execute="rollback" Impersonate="no" Return="ignore" />
+    <SetProperty Id="RegisterProfile" Value="[#BrandingIcon]" Before="RegisterProfile" Sequence="execute">
+      <![CDATA[NOT (REMOVE~="ALL")]]>
+    </SetProperty>
+    <SetProperty Id="UndoProfileRemoval" Value="[#BrandingIcon]" Before="UndoProfileRemoval" Sequence="execute">
+      <![CDATA[REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE]]>
+    </SetProperty>
+    <CustomAction Id="RestoreLegacyIconPath" BinaryKey="ProfileActions" DllEntry="RegisterScj6Profile"
+                  Execute="rollback" Impersonate="no" Return="ignore" />
+    <SetProperty Id="RestoreLegacyIconPath" Value="[#ImeDll64]" Before="RestoreLegacyIconPath" Sequence="execute">
+      <![CDATA[SCJ6_PREVIEW_UPGRADE AND NOT (REMOVE~="ALL")]]>
+    </SetProperty>
+    <InstallExecuteSequence>
+      <RemoveExistingProducts After="InstallInitialize" />
+      <Custom Action="UndoProfileInstall" After="WriteRegistryValues">
+        <![CDATA[NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT SCJ6_PREVIEW_UPGRADE AND NOT (REMOVE~="ALL")]]>
+      </Custom>
+      <Custom Action="RestoreLegacyIconPath" After="UndoProfileInstall">
+        <![CDATA[SCJ6_PREVIEW_UPGRADE AND NOT (REMOVE~="ALL")]]>
+      </Custom>
+      <Custom Action="RegisterProfile" After="RestoreLegacyIconPath">
+        <![CDATA[NOT (REMOVE~="ALL")]]>
+      </Custom>
+      <Custom Action="UndoProfileRemoval" Before="UnregisterProfile">
+        <![CDATA[REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE]]>
+      </Custom>
+      <Custom Action="UnregisterProfile" Before="RemoveRegistryValues">
+        <![CDATA[REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE]]>
+      </Custom>
+    </InstallExecuteSequence>
+  </Product>
+</Wix>

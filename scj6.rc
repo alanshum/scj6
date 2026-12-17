@@ -1,0 +1,37 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "resource.h"
+
+IDI_SCJ6 ICON "scj6.ico"
+
+IDD_CANDIDATES DIALOGEX 0, 0, 114, 75
+STYLE WS_POPUP | WS_BORDER | DS_SETFONT | DS_NOIDLEMSG
+EXSTYLE WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+FONT 10, "Segoe UI"
+BEGIN
+    LTEXT "", IDC_CODE, 2, 2, 110, 12, SS_NOPREFIX
+    LISTBOX IDC_ROWS, 2, 14, 110, 59, LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT | WS_CHILD | WS_BORDER
+END
+
+1 VERSIONINFO
+FILEVERSION 1,3,1,0
+PRODUCTVERSION 1,3,1,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_DLL
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "0c0404b0"
+        BEGIN
+            VALUE "FileDescription", "快倉六文字服務"
+            VALUE "FileVersion", "1.3.1.0"
+            VALUE "ProductName", "快倉六"
+            VALUE "ProductVersion", "1.3.1.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0c04, 1200
+    END
+END
